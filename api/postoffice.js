@@ -8,6 +8,40 @@ const SITE = "https://www.ssolwellnesshouse.com";
 const APP = "https://app.ssolwellnesshouse.com";
 const DATA_URL = process.env.BOARD_DATA_URL || APP + "/api/board/public";
 
+
+// 검색 제목·설명(대표님 2026-12-04, Bing 권고 대응 문구표). 목록과 1~7화만 정해 두고, 8화부터는 앱 글의 제목·줄거리로 만들어요.
+const LIST_SEO = {"title": "고민우체국 | 익명 일상 고민에 해달 우체부가 답장해요 - 쏠 웰니스 하우스", "description": "일요일 밤마다 허무하고, 이직은 생각만 하다 퇴근하고, 단톡방 답장은 나만 늦는 것 같을 때. 쏘웰라 AI의 해달 우체부가 고민 편지에 답장을 써요. 1화부터 지난 편지를 모두 읽을 수 있어요."};
+const EPISODE_SEO = {
+  "1": {
+    "title": "고민우체국 1화 — 디테일에 집착하는 거, 처녀자리라서 그런 걸까요? | 쏠 웰니스 하우스",
+    "description": "완벽주의가 지칠 만큼 커졌다면, 별자리 탓보다 그 아래 있는 마음을 같이 봐요. 꼼꼼함을 지키면서 덜 지치는 법, 해달 우체부의 답장으로 읽어 보세요."
+  },
+  "2": {
+    "title": "고민우체국 2화 — MBTI는 I인데 사람 만나는 게 좋아요, 사실 E일까요? | 쏠 웰니스 하우스",
+    "description": "사람은 좋은데 MBTI는 I라서 헷갈린다면, 만남이 끝난 뒤 내 에너지가 어떻게 움직이는지부터 봐요. I와 E 사이에서 나를 이해하는 법, 해달 우체부가 답해요."
+  },
+  "3": {
+    "title": "고민우체국 3화 — T라서 조심해서 말하는데, 사람들이 자꾸 상처받아요 | 쏠 웰니스 하우스",
+    "description": "도와주려고 한 말인데 친구가 서운해한다면, 말의 내용보다 순서와 타이밍을 바꿔 봐요. T 성향 그대로 덜 상처 주는 대화법, 해달 우체부가 답해요."
+  },
+  "4": {
+    "title": "고민우체국 4화 — 썸 타는 사람이 카톡 답장을 3시간째 안 해요 | 쏠 웰니스 하우스",
+    "description": "읽씹인지 바쁜 건지, 답장 하나에 하루가 흔들린다면. 그 사람 마음을 추측하기 전에 지금 내 불안부터 다루는 법, 해달 우체부가 답해요."
+  },
+  "5": {
+    "title": "고민우체국 5화 — 주말에 누워서 폰만 보다가, 일요일 밤이면 허무해요 | 쏠 웰니스 하우스",
+    "description": "분명 쉬었는데 일요일 밤만 되면 허무하다면, 더 열심히 쉬기보다 딱 한 시간만 내가 고르는 주말을 만들어 봐요. 해달 우체부의 주말 처방전."
+  },
+  "6": {
+    "title": "고민우체국 6화 — 회사 옮길까 그냥 다닐까, 오늘도 생각만 하다 퇴근했어요 | 쏠 웰니스 하우스",
+    "description": "이직할까 남을까 매일 고민만 하다 지친다면, 결론부터 내지 말고 후회를 줄일 정보부터 모아 봐요. 퇴사 고민을 정리하는 순서, 해달 우체부가 답해요."
+  },
+  "7": {
+    "title": "고민우체국 7화 — 단톡방에서 제 말에만 답장이 늦는 것 같아요 | 쏠 웰니스 하우스",
+    "description": "단톡방에서 내 말에만 반응이 늦어 서운하다면, 늦은 답장이라는 사실과 내가 붙인 해석을 나눠서 봐요. 친구 관계 서운함 다루는 법, 해달 우체부가 답해요."
+  }
+};
+
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const abs = (src) => {
   try {
@@ -154,8 +188,8 @@ function listPage(data) {
     .map((u) => `<li><div class="row soon"><span class="no">${u.n}화</span><span><strong>${esc(u.title)}</strong><small>${dateLabel(u.publishAt)} 공개 예정이에요</small></span></div></li>`)
     .join("\n");
   return layout({
-    title: "고민우체국 | 쏠 웰니스 하우스",
-    description: "일상의 고민을 받아서 답변해드려요. " + eps.slice(-3).map((e) => e.title).join(" · "),
+    title: LIST_SEO.title,
+    description: LIST_SEO.description,
     canonical: SITE + "/postoffice",
     image: eps[0] && eps[0].cover ? abs(eps[0].cover) : "",
     main: `<span class="chip">고민 타파</span>
@@ -194,8 +228,8 @@ t.addEventListener("scroll",function(){c.textContent=(at()+1)+" / "+n;},{passive
   const p = e.promo;
   const t = data.tarot;
   return layout({
-    title: `고민우체국 ${e.n}화 — ${e.title} | 쏠 웰니스 하우스`,
-    description: e.summary,
+    title: (EPISODE_SEO[e.n] || {}).title || `고민우체국 ${e.n}화 — ${e.title} | 쏠 웰니스 하우스`,
+    description: (EPISODE_SEO[e.n] || {}).description || e.summary,
     canonical: `${SITE}/postoffice/${e.n}`,
     image: shareImage,
     type: "article",
